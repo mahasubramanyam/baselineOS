@@ -1,0 +1,13 @@
+nginx_package: nginx
+nginx_server_name: "_"
+nginx_listen_port: 80
+nginx_tls_port: 443
+nginx_tls_certificate: /etc/ssl/baselineos/tls.crt  # provisioned from Vault; never committed
+nginx_tls_key: /etc/ssl/baselineos/tls.key          # provisioned from Vault; never committed
+nginx_upstream:
+  - "127.0.0.1:8080"
+nginx_security_headers:
+  - 'add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;'
+  - 'add_header X-Content-Type-Options "nosniff" always;'
+  - 'add_header X-Frame-Options "DENY" always;'
+  - 'add_header Referrer-Policy "strict-origin-when-cross-origin" always;'

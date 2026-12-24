@@ -1,0 +1,6 @@
+# Managed by Ansible role base_hardening — do not edit on the host.
+Port {{ hardening_ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+AllowUsers {{ hardening_allow_users | join(' ') }}
+X11Forwarding no

@@ -1,0 +1,47 @@
+---
+- name: Install nginx
+  ansible.builtin.package:
+    name: "{{ nginx_package }}"
+    state: present
+  tags: [nginx, packages]
+
+- name: Install TLS certificate directory (certs injected from Vault)
+  ansible.builtin.file:
+    path: "{{ nginx_tls_certificate | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  tags: [nginx, tls]
+
+- name: Deploy reverse-proxy vhost (TLS-terminating)
+  ansible.builtin.template:
+    src: baselineos-vhost.conf.j2
+    dest: /etc/nginx/sites-available/baselineos
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+  tags: [nginx, config]
+
+- name: Enable the BaselineOS vhost
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/baselineos
+    dest: /etc/nginx/sites-enabled/baselineos
+    state: link
+  notify: Reload nginx
+  tags: [nginx, config]
+
+- name: Disable the default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+  tags: [nginx, config]
+
+- name: Ensure nginx is running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+  tags: [nginx, service]

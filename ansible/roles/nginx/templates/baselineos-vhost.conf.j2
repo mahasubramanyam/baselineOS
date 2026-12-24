@@ -1,0 +1,34 @@
+# Managed by Ansible role nginx — do not edit on the host.
+upstream baselineos_app {
+{% for host in nginx_upstream %}
+    server {{ host }};
+{% endfor %}
+}
+
+server {
+    listen {{ nginx_listen_port }};
+    server_name {{ nginx_server_name }};
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen {{ nginx_tls_port }} ssl http2;
+    server_name {{ nginx_server_name }};
+
+    ssl_certificate {{ nginx_tls_certificate }};
+    ssl_certificate_key {{ nginx_tls_key }};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+{% for header in nginx_security_headers %}
+    {{ header }}
+{% endfor %}
+
+    location / {
+        proxy_pass http://baselineos_app;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

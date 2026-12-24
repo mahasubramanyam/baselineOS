@@ -1,0 +1,29 @@
+---
+# BaselineOS master playbook — inventory-driven.
+# Usage:
+#   ansible-playbook -i inventory.ini ansible/site.yml --check   # dry-run
+#   ansible-playbook -i inventory.ini ansible/site.yml            # converge
+# Secrets are injected via Ansible Vault / Vault agent — never stored here.
+
+- name: BaselineOS — harden, containerise, proxy
+  hosts: baselineos
+  become: true
+  gather_facts: true
+  pre_tasks:
+    - name: Assert Debian-family OS
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family == "Debian"
+        fail_msg: "BaselineOS roles target Debian/Ubuntu hosts only."
+  roles:
+    - base_hardening
+    - docker_runtime
+    - nginx
+  post_tasks:
+    - name: Record convergence marker
+      ansible.builtin.copy:
+        dest: /etc/baselineos.converged
+        content: "converged_at={{ ansible_date_time.iso8601 }}\nby=ansible\n"
+        owner: root
+        group: root
+        mode: "0644"

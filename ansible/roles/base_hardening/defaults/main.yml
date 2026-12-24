@@ -1,0 +1,29 @@
+# BaselineOS base_hardening defaults — no secrets here, ever.
+hardening_ssh_port: 22
+hardening_disable_root_login: true
+hardening_password_auth: false
+hardening_allow_users:
+  - deploy
+hardening_sudoers:
+  - deploy
+hardening_service_users:
+  - name: deploy
+    shell: /bin/bash
+    create_home: true
+  - name: monitoring
+    shell: /usr/sbin/nologin
+    create_home: false
+hardening_packages:
+  - auditd
+  - unattended-upgrades
+  - fail2ban
+hardening_sysctl:
+  net.ipv4.conf.all.rp_filter: "1"
+  net.ipv4.ip_forward: "0"
+  net.ipv4.conf.all.send_redirects: "0"
+  kernel.randomize_va_startup: "2"
+  fs.protected_hardlinks: "1"
+  fs.protected_symlinks: "1"
+hardening_firewall_ports:
+  - { port: 22, proto: tcp, rule: allow, comment: "SSH (bastion/VPN only upstream)" }
+  - { port: 443, proto: tcp, rule: allow, comment: "HTTPS via nginx" }

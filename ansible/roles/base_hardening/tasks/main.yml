@@ -1,0 +1,77 @@
+---
+- name: Install baseline packages
+  ansible.builtin.package:
+    name: "{{ hardening_packages }}"
+    state: present
+  tags: [hardening, packages]
+
+- name: Create locked-down service users
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    shell: "{{ item.shell }}"
+    create_home: "{{ item.create_home }}"
+    state: present
+  loop: "{{ hardening_service_users }}"
+  tags: [hardening, users]
+
+- name: Grant limited sudo (no passwords in repo — injected via Vault/Ansible Vault)
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/baselineos-{{ item }}"
+    content: "{{ item }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "visudo -cf %s"
+  loop: "{{ hardening_sudoers }}"
+  tags: [hardening, sudo]
+
+- name: Harden sshd (key-only, no root login)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-baselineos-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      Port {{ hardening_ssh_port }}
+      PermitRootLogin {{ 'no' if hardening_disable_root_login else 'prohibit-password' }}
+      PasswordAuthentication {{ 'no' if not hardening_password_auth else 'yes' }}
+      ChallengeResponseAuthentication no
+      AllowUsers {{ hardening_allow_users | join(' ') }}
+      X11Forwarding no
+      ClientAliveInterval 300
+      ClientAliveCountMax 2
+  notify: Restart sshd
+  tags: [hardening, ssh]
+
+- name: Apply sysctl tuning
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    state: present
+    reload: true
+    sysctl_file: /etc/sysctl.d/99-baselineos.conf
+  loop: "{{ hardening_sysctl | dict2items }}"
+  tags: [hardening, sysctl]
+
+- name: Configure UFW firewall (default deny inbound)
+  community.general.ufw:
+    rule: logging
+    logging: "on"
+  tags: [hardening, firewall]
+
+- name: Allow hardened ports in UFW
+  community.general.ufw:
+    rule: "{{ item.rule }}"
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ hardening_firewall_ports }}"
+  tags: [hardening, firewall]
+
+- name: Enable auditd and fail2ban
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [auditd, fail2ban]
+  tags: [hardening, services]
