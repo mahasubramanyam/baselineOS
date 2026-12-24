@@ -4,7 +4,6 @@
 *.tfstate.backup
 *.tfplan
 crash.log
-.terraform.lock.hcl
 
 # Ansible / Puppet
 ansible/*.retry
