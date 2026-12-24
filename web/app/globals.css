@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  color-scheme: dark;
+}
+body {
+  background: #050505;
+  color: #e4e4e7;
+}
+::selection {
+  background: rgba(16, 185, 129, 0.35);
+}
