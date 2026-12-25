@@ -2,13 +2,13 @@
 
 > A version-controlled infrastructure factory that provisions networks, compute, and Kubernetes clusters declaratively with **Terraform**, hardens OS baselines with **Ansible**, continuously enforces catalog compliance with **Puppet**, and detects/remediates configuration drift across dev, staging, and prod.
 
-[![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-emerald)](web/)
+[![Live Dashboard](https://img.shields.io/badge/Live-Dashboard-emerald)](https://baselineos-dashboard.vercel.app)
 ![Terraform](https://img.shields.io/badge/Terraform-7B42BC)
 ![Ansible](https://img.shields.io/badge/Ansible-EE0000)
 ![Puppet](https://img.shields.io/badge/Puppet-FFAE00)
 ![Next.js](https://img.shields.io/badge/Next.js-000000)
 
-**Live demo:** _Deployment in progress — the Vercel URL is added here once the `web/` app is deployed (see final commit)._
+**Live demo:** https://baselineos-dashboard.vercel.app — BaselineOS Command Center (Next.js, deployed to Vercel production from `web/`).
 
 ## Architecture
 
